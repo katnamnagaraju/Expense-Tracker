@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nagaraju ExpenseTracker</title>
+  <meta name="description" content="A matte-black, fast, offline expense tracker.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Header / Nav -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="brand-logo"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <h1>Nagaraju ExpenseTracker</h1>
+      </div>
+      <nav class="app-nav" aria-label="Main Navigation">
+        <button class="nav-tab active" data-view="dashboard" aria-selected="true">Dashboard</button>
+        <button class="nav-tab" data-view="transactions" aria-selected="false">Transactions</button>
+        <button class="nav-tab" data-view="settings" aria-selected="false">Settings</button>
+      </nav>
+      <button id="header-add-btn" class="btn btn-primary btn-add desktop-only" aria-label="Add Transaction">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        New Transaction
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="app-main">
+    
+    <!-- View: Dashboard -->
+    <section id="view-dashboard" class="view active-view" aria-label="Dashboard View">
+      
+      <div class="summary-cards">
+        <div class="card summary-card">
+          <h3 class="muted">Income (This Month)</h3>
+          <p id="dash-income" class="amount positive" aria-live="polite">₹0.00</p>
+        </div>
+        <div class="card summary-card">
+          <h3 class="muted">Expenses (This Month)</h3>
+          <p id="dash-expense" class="amount negative" aria-live="polite">₹0.00</p>
+        </div>
+        <div class="card summary-card">
+          <h3 class="muted">Net Balance</h3>
+          <p id="dash-net" class="amount" aria-live="polite">₹0.00</p>
+        </div>
+      </div>
+
+      <!-- Budget Section -->
+      <div class="card budget-card">
+        <div class="card-header">
+          <h3>Monthly Budget</h3>
+          <button id="edit-budget-btn" class="btn btn-ghost btn-sm" aria-label="Edit Budget">Edit</button>
+        </div>
+        <div class="budget-info">
+          <span id="budget-spent" class="amount-small">₹0.00</span>
+          <span class="muted"> / </span>
+          <span id="budget-total" class="amount-small muted">₹0.00</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+          <div id="budget-progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="budget-msg" class="budget-msg muted"></p>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Chart Section -->
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>Daily Spend Trend</h3>
+            <span class="muted text-sm" id="chart-month-label">This Month</span>
+          </div>
+          <div class="chart-container" id="trend-chart-container" aria-hidden="true">
+            <!-- SVG injected via JS -->
+            <div class="empty-state">No data to display</div>
+          </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="card categories-card">
+          <div class="card-header">
+            <h3>Top Categories</h3>
+          </div>
+          <div id="category-breakdown" class="category-list">
+             <!-- JS Injected bars -->
+             <div class="empty-state">No expenses yet</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Transactions -->
+    <section id="view-transactions" class="view" aria-label="Transactions View" hidden>
+      <div class="card full-height-card">
+        <div class="filters-bar">
+          <div class="search-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="filter-search" class="input" placeholder="Search notes..." aria-label="Search transactions by note">
+          </div>
+          <div class="filter-controls">
+            <select id="filter-type" class="input select" aria-label="Filter by type">
+              <option value="all">All Types</option>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+            <select id="filter-category" class="input select" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <!-- JS injected -->
+            </select>
+            <select id="sort-by" class="input select" aria-label="Sort by">
+              <option value="date-desc">Date: Newest</option>
+              <option value="date-asc">Date: Oldest</option>
+              <option value="amount-desc">Amount: High to Low</option>
+              <option value="amount-asc">Amount: Low to High</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="transactions-list" class="transactions-list">
+          <!-- JS Injected Groups -->
+        </div>
+        
+        <div id="transactions-empty" class="empty-state" hidden>
+          <p>No transactions found.</p>
+          <button id="empty-add-btn" class="btn btn-secondary mt-2">Add your first transaction</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Settings -->
+    <section id="view-settings" class="view" aria-label="Settings View" hidden>
+      <div class="card">
+        <h2>Settings</h2>
+        
+        <div class="settings-group">
+          <label for="setting-currency">Currency Symbol</label>
+          <input type="text" id="setting-currency" class="input" value="₹" maxlength="5">
+          <p class="muted text-sm">Used for display across the app.</p>
+        </div>
+        
+        <div class="settings-group">
+          <label for="setting-locale">Number Format (Locale)</label>
+          <select id="setting-locale" class="input select">
+            <option value="en-IN">English (India) - ₹1,00,000</option>
+            <option value="en-US">English (US) - $100,000</option>
+            <option value="en-GB">English (UK) - £100,000</option>
+            <option value="de-DE">German - 100.000 €</option>
+          </select>
+        </div>
+        
+        <button id="save-settings-btn" class="btn btn-primary mt-2">Save Settings</button>
+      </div>
+
+      <div class="card mt-4">
+        <h2>Data Management</h2>
+        <p class="muted mb-2">Export your data for backup, or import a previously exported JSON file.</p>
+        <div class="button-group">
+          <button id="btn-export-csv" class="btn btn-secondary">Export CSV</button>
+          <button id="btn-export-json" class="btn btn-secondary">Export JSON</button>
+          <label class="btn btn-secondary cursor-pointer">
+            Import JSON
+            <input type="file" id="btn-import-json" accept=".json" hidden>
+          </label>
+        </div>
+      </div>
+
+      <div class="card danger-zone mt-4">
+        <h2 class="text-error">Danger Zone</h2>
+        <p class="muted mb-2">This will permanently delete all your data. This cannot be undone.</p>
+        <button id="btn-reset-data" class="btn btn-destructive">Reset All Data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile FAB -->
+  <button id="mobile-add-btn" class="fab mobile-only" aria-label="Add Transaction">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- Modal: Add/Edit Transaction -->
+  <dialog id="transaction-modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Transaction</h2>
+        <button id="close-modal-btn" class="btn-icon" aria-label="Close modal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="transaction-form" novalidate>
+        <input type="hidden" id="tx-id">
+        
+        <div class="form-group type-toggle">
+          <label class="radio-card">
+            <input type="radio" name="tx-type" value="expense" checked>
+            <span class="radio-content text-error">Expense</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="tx-type" value="income">
+            <span class="radio-content text-success">Income</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="tx-amount">Amount <span class="required" aria-hidden="true">*</span></label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix" id="form-currency-prefix">₹</span>
+            <input type="number" id="tx-amount" class="input input-lg monospace" step="0.01" min="0.01" placeholder="0.00" required>
+          </div>
+          <span class="error-msg" id="tx-amount-error"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tx-date">Date <span class="required" aria-hidden="true">*</span></label>
+            <input type="date" id="tx-date" class="input" required>
+            <span class="error-msg" id="tx-date-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="tx-category">Category <span class="required" aria-hidden="true">*</span></label>
+            <select id="tx-category" class="input select" required>
+              <option value="" disabled selected>Select...</option>
+              <!-- JS Injected based on type -->
+            </select>
+            <span class="error-msg" id="tx-category-error"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tx-note">Note <span class="muted">(Optional)</span></label>
+          <input type="text" id="tx-note" class="input" placeholder="What was this for?">
+        </div>
+
+        <div class="form-group">
+          <label for="tx-payment">Payment Method <span class="muted">(Optional)</span></label>
+          <input type="text" id="tx-payment" class="input" placeholder="e.g., Credit Card, Cash, UPI">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="delete-tx-btn" class="btn btn-destructive btn-ghost" hidden>Delete</button>
+          <div class="spacer"></div>
+          <button type="button" id="cancel-tx-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal: Set Budget -->
+  <dialog id="budget-modal" class="modal" aria-labelledby="budget-title">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h2 id="budget-title">Set Monthly Budget</h2>
+      </div>
+      <form id="budget-form">
+        <div class="form-group">
+          <label for="budget-input">Budget Amount (Set 0 to disable)</label>
+          <input type="number" id="budget-input" class="input monospace" step="1" min="0" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancel-budget-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal: Reset Confirmation -->
+  <dialog id="reset-modal" class="modal" aria-labelledby="reset-title">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h2 id="reset-title" class="text-error">Reset All Data?</h2>
+      </div>
+      <p>This action cannot be undone. Are you sure you want to delete all transactions and settings?</p>
+      <div class="modal-footer mt-4">
+        <button type="button" id="cancel-reset-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-reset-btn" class="btn btn-destructive">Yes, delete everything</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Snackbar / Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
